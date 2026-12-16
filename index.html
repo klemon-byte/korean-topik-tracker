@@ -308,7 +308,7 @@ function findPdfTextAtPoint(canvas,pageNo,event){
   for(let i=items.length-1;i>=0;i--){
     const s=items[i];if(s.tool!=="text"||!s.points?.length)continue;
     const fs=(s.fontSize||22)*r.width/900,ctx=canvas.getContext("2d");ctx.save();ctx.font="600 "+fs+"px Arial,sans-serif";
-    const lines=String(s.text||"").split(/\\n/),w=Math.max(8,...lines.map(line=>ctx.measureText(line).width)),h=Math.max(fs*1.5,lines.length*fs*1.35);ctx.restore();
+    const lines=String(s.text||"").split(/\n/),w=Math.max(8,...lines.map(line=>ctx.measureText(line).width)),h=Math.max(fs*1.5,lines.length*fs*1.35);ctx.restore();
     const left=s.points[0].x*r.width,top=s.points[0].y*r.height;
     if(x>=left-10&&x<=left+w+10&&y>=top-10&&y<=top+h+10)return i;
   }
