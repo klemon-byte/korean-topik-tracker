@@ -281,13 +281,12 @@ async function renderAnnotatedPdf(file){
     if(!activePdfDocument||!Number.isInteger(n)||n<1||n>activePdfDocument.numPages){setPdfReaderStatus("Nhập số trang từ 1 đến "+(activePdfDocument?.numPages||0));return}
     const target=document.querySelector('.pdf-page[data-page="'+n+'"]');
     if(!target||!renderPdfPageOnDemand){setPdfReaderStatus("Trang chưa sẵn sàng, thử lại sau nhé.");return}
-    setPdfReaderStatus("Đang tải nội dung trang "+n+"…");
-    try{
-      await renderPdfPageOnDemand(n);
-      if(target.dataset.rendered!=="true")throw new Error("PDF.js chưa render xong trang này.");
-      target.scrollIntoView({behavior:"smooth",block:"start"});
-      field.value=n;setPdfReaderStatus("Đã mở trang "+n);
-    }catch(err){console.error(err);setPdfReaderStatus("Không tải được trang "+n+" · hãy thử lại")}
+    target.scrollIntoView({behavior:"auto",block:"start"});
+    field.value=n;setPdfReaderStatus("Đang hiển thị trang "+n+" · tải nội dung…");
+    renderPdfPageOnDemand(n).then(()=>{
+      if(target.dataset.rendered==="true")setPdfReaderStatus("Đã mở trang "+n);
+    }).catch(err=>{console.error(err);setPdfReaderStatus("Không tải được trang "+n+" · hãy thử lại")});
+    for(const near of [n-1,n+1])if(near>=1&&near<=activePdfDocument.numPages)renderPdfPageOnDemand(near).catch(()=>{});
   };
   $("pdfGoPage").onclick=goToPdfPage;
   $("pdfPageNumber").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();goToPdfPage()}};
@@ -305,7 +304,7 @@ async function renderAnnotatedPdf(file){
     const displayScale=Math.min(2.2,maxWidth/firstViewport.width);
     const shellWidth=firstViewport.width*displayScale;
     const shellHeight=firstViewport.height*displayScale;
-    const outputScale=Math.min(window.devicePixelRatio||1,2);
+    const outputScale=Math.min(window.devicePixelRatio||1,1.5);
     const pageNodes=new Map();
     const renderPage=async(n)=>{
       const node=pageNodes.get(n);if(!node||node.dataset.rendered==="true")return;
@@ -331,9 +330,9 @@ async function renderAnnotatedPdf(file){
     renderPdfPageOnDemand=renderPage;
     for(let n=1;n<=total;n++){
       const wrap=document.createElement("div");wrap.className="pdf-page";wrap.dataset.page=n;
-      wrap.style.width=shellWidth+"px";wrap.style.height=shellHeight+"px";wrap.style.maxWidth="100%";
+      wrap.style.width=shellWidth+"px";wrap.style.height=shellHeight+"px";wrap.style.aspectRatio=firstViewport.width+" / "+firstViewport.height;wrap.style.maxWidth="100%";
       wrap.innerHTML='<span class="pdf-page-label">Trang '+n+'</span>';
-      const base=document.createElement("canvas");base.className="pdf-base";base.width=Math.ceil(shellWidth*outputScale);base.height=Math.ceil(shellHeight*outputScale);base.style.width="100%";base.style.height="auto";
+      const base=document.createElement("canvas");base.className="pdf-base";base.width=1;base.height=1;base.style.width="100%";base.style.height="auto";
       const ink=document.createElement("canvas");ink.className="pdf-ink";ink.dataset.page=n;ink.width=base.width;ink.height=base.height;
       wrap.append(base,ink);pages.appendChild(wrap);pageNodes.set(n,wrap);
     }
@@ -342,8 +341,14 @@ async function renderAnnotatedPdf(file){
     },{root:pages,rootMargin:"1000px 0px",threshold:0});
     for(const node of pageNodes.values())observer.observe(node);
     await renderPage(1);
-    renderPage(2);
-    setPdfReaderStatus("Đã mở trang đầu · "+total+" trang · các trang khác sẽ tải khi cuộn · ghi chú tự lưu");
+    setPdfReaderStatus("Đã mở trang đầu · đang tải dần "+total+" trang · ghi chú tự lưu");
+    (async()=>{
+      for(let n=2;n<=total;n++){
+        if(pageNodes.get(n)?.dataset.rendered==="true")continue;
+        try{await renderPage(n)}catch(err){console.warn("Chưa tải được trang "+n,err)}
+      }
+      setPdfReaderStatus("Đã tải xong "+total+" trang · ghi chú tự lưu");
+    })();
     if(currentUser)await mergeCloudPdfNotes();
   }catch(err){console.error(err);$("pdfPages").innerHTML='<div class="book-placeholder"><div>Không mở được PDF.<br>'+String(err.message||err)+'</div></div>';setPdfReaderStatus("Lỗi mở PDF")}
 }
