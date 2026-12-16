@@ -32,7 +32,7 @@ header,.hero,.layout,.garden{position:relative;z-index:1}.topbar{display:flex;ju
 .pdf-pages{overflow:auto;flex:1;min-height:0;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .pdf-page{position:relative;background:white;box-shadow:0 2px 12px #46343a20;line-height:0;max-width:100%}
 .pdf-page canvas.pdf-base{display:block;max-width:100%;height:auto}
-.pdf-page canvas.pdf-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.pdf-page canvas.pdf-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.pdf-page-error{position:absolute;inset:0;width:100%;border:0;background:#fffaf0;color:#936b45;font:13px sans-serif;cursor:pointer;z-index:3;padding:12px}
 .pdf-page-jump,.pdf-font-size{display:flex;align-items:center;gap:4px;color:#925d6b;font-size:11px;white-space:nowrap}.pdf-page-jump input{width:52px;border:1px solid #f0dfe2;border-radius:7px;padding:6px 5px;color:#754d58;background:#fff;text-align:center}.pdf-page-jump button{padding:6px 8px}.pdf-font-size select{padding:6px 7px;max-width:82px}.pdf-text-editor{position:absolute;z-index:5;width:min(300px,calc(100% - 16px));padding:7px;background:#fff;border:1px solid #f0a8b7;border-radius:10px;box-shadow:0 5px 20px #46343a30;line-height:normal}.pdf-text-editor textarea{display:block;width:100%;min-height:58px;resize:both;border:1px solid #eee0e3;border-radius:7px;padding:8px;font:14px/1.5 "Be Vietnam Pro","Noto Sans KR",sans-serif;outline:none;ime-mode:auto}.pdf-text-editor textarea:focus{border-color:#e98fa2}.pdf-text-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.pdf-text-actions button{border:1px solid #f0dfe2;background:#fff7f8;color:#925d6b;border-radius:7px;padding:6px 10px;font-size:11px}.pdf-text-actions button[data-insert]{background:#ffb7c5;color:#fff;border-color:#ffb7c5}.pdf-page-label{position:absolute;top:5px;right:7px;z-index:2;background:#ffffffd9;border-radius:8px;padding:3px 6px;font:10px sans-serif;color:#8c777c}
 .book-placeholder{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#987d82;line-height:1.8}.book-placeholder b{display:block;color:#75545d;font-size:16px;margin-bottom:7px}.book-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lesson-box{margin-top:16px;padding:15px;border:1px solid #f1e7e6;border-radius:16px;background:#fffdfc}.lesson-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.lesson-head b{font-family:Jua;font-size:17px;font-weight:400}.lesson-head small{font-size:10px;color:#8b8587}.lesson-list{display:grid;gap:11px}.lesson-chapter{display:grid;gap:6px}.lesson-chapter-title{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 2px;color:#a36f7a;font-size:11px}.lesson-chapter-title small{color:#9b9294;font-size:10px}.lesson-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #f1e7e6;border-radius:11px;background:#fff;font-size:11px}.lesson-item input{accent-color:#e98fa2;width:16px;height:16px;flex:0 0 auto}.lesson-item span{display:grid;gap:3px}.lesson-item strong{font-size:11px;font-weight:700}.lesson-item small{font-size:10px;color:#958b8e;line-height:1.4}.lesson-item.done{background:#f4faf5;border-color:#dceee2;color:#648b72}.lesson-empty{font-size:11px;color:#94898b;line-height:1.6}.lesson-progress{height:7px;background:#f8edf0;border-radius:20px;overflow:hidden;margin-top:10px}.lesson-progress i{height:100%;display:block;background:linear-gradient(90deg,#ffb7c5,#a8d5ba);width:0}.lesson-progress-label{font-size:10px;color:#8b8587;margin-top:6px}.soft-btn{background:#fff2f4;color:#ad6e7d;padding:9px 12px;border-radius:12px;font-size:11px;border:1px solid #f7e1e5}.soft-btn.green{background:#eff8f1;color:#5f9274;border-color:#e1f0e5}.calendar-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.month-nav{display:flex;align-items:center;gap:8px}.month-nav button{width:28px;height:28px;border-radius:9px;background:#fff2f4;color:#b56d7c}.month-nav b{font-size:13px;min-width:98px;text-align:center}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow{text-align:center;color:#b18d94;font-size:10px;padding:4px 0}.day{min-height:46px;border-radius:10px;background:#fffaf9;border:1px solid #f6eeee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#6c6567;position:relative}.day.muted{opacity:.3}.day.today{border:1px solid var(--pink2)}.day.learned{background:#fff0f3;border-color:#ffd5de;color:#ba7180;font-weight:700}.day .mark{font-size:11px;line-height:12px}.day.selected{outline:2px solid #a8d5ba;outline-offset:1px}.day:not(.muted){cursor:pointer}.editor{margin-top:17px;border-top:1px solid var(--line);padding-top:14px}.editor-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.editor-title b{font-family:Jua;font-size:17px;font-weight:400}.editor-title small{color:var(--muted);font-size:10px}.skill-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 12px}.skill{padding:8px 10px;border:1px solid #eee4e5;border-radius:20px;background:#fff;color:#777;font-size:10px}.skill.active{background:#fff0f3;border-color:#ffcbd5;color:#a95f70}.editor label{display:block;font-size:11px;font-weight:700;margin:10px 0 6px}.editor textarea{width:100%;min-height:88px;border:1px solid #eee4e5;border-radius:13px;padding:11px;resize:vertical;outline:none;background:#fffdfc;font-size:12px}.editor textarea:focus{border-color:#ffb7c5}.save{margin-top:10px;width:100%;padding:12px;border-radius:13px;background:linear-gradient(90deg,#ffb7c5,#ff9eaf);color:#fff;font-weight:700;box-shadow:0 6px 15px #ffb7c533;transition:.18s}.save:hover{transform:translateY(-2px)}.saved-hint{font-size:10px;color:#7ca58b;margin-top:8px;min-height:14px}
 .garden{margin-top:18px;background:linear-gradient(110deg,#f4faf5,#fff4f6);border:1px solid #e9f2eb;border-radius:22px;padding:19px 22px;display:grid;grid-template-columns:220px 1fr 180px;align-items:center;gap:20px}.tree-wrap{text-align:center}.tree-wrap svg{width:180px;height:170px;overflow:visible}.garden-copy h3{font-family:Jua;font-size:23px;font-weight:400;margin:0 0 5px}.garden-copy p{color:#7d8580;line-height:1.7;margin:0;font-size:12px}.stats{display:flex;gap:18px;margin-top:13px}.stat b{font-size:23px;color:#6b9b7c;display:block}.stat small{font-size:10px;color:#8b9290}.garden-progress{background:#ffffffb5;padding:14px;border-radius:15px}.garden-progress b{font-size:12px}.garden-progress .progress{display:block;margin:10px 0;height:7px}.garden-progress small{font-size:10px;color:#829087}
@@ -322,8 +322,13 @@ async function renderAnnotatedPdf(file){
           await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;
           redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);
           node.dataset.rendered="true";node.dataset.loading="false";node.dataset.renderError="false";
-        }catch(err){node.dataset.loading="false";node.dataset.renderError="true";console.error("PDF page "+n,err);throw err}
-        finally{node._pdfRenderPromise=null}
+        }catch(err){
+          node.dataset.loading="false";node.dataset.renderError="true";
+          console.error("PDF page "+n,err);
+          let warning=node.querySelector(".pdf-page-error");
+          if(!warning){warning=document.createElement("button");warning.type="button";warning.className="pdf-page-error";warning.textContent="Trang "+n+" chưa tải được · nhấn để thử lại";warning.onclick=()=>{warning.remove();renderPage(n).catch(()=>{})};node.appendChild(warning)}
+          throw err
+        }finally{node._pdfRenderPromise=null}
       })();
       return node._pdfRenderPromise;
     };
@@ -336,18 +341,15 @@ async function renderAnnotatedPdf(file){
       const ink=document.createElement("canvas");ink.className="pdf-ink";ink.dataset.page=n;ink.width=base.width;ink.height=base.height;
       wrap.append(base,ink);pages.appendChild(wrap);pageNodes.set(n,wrap);
     }
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries)if(entry.isIntersecting){const n=Number(entry.target.dataset.page);renderPage(n);if(n>1)renderPage(n-1);if(n<total)renderPage(n+1)}
-    },{root:pages,rootMargin:"1000px 0px",threshold:0});
-    for(const node of pageNodes.values())observer.observe(node);
     await renderPage(1);
-    setPdfReaderStatus("Đã mở trang đầu · đang tải dần "+total+" trang · ghi chú tự lưu");
+    setPdfReaderStatus("Đã mở trang đầu · đang tải lần lượt "+total+" trang · ghi chú tự lưu");
     (async()=>{
+      let failed=0;
       for(let n=2;n<=total;n++){
         if(pageNodes.get(n)?.dataset.rendered==="true")continue;
-        try{await renderPage(n)}catch(err){console.warn("Chưa tải được trang "+n,err)}
+        try{await renderPage(n)}catch(err){failed++;console.warn("Chưa tải được trang "+n,err)}
       }
-      setPdfReaderStatus("Đã tải xong "+total+" trang · ghi chú tự lưu");
+      setPdfReaderStatus(failed?"Đã tải "+(total-failed)+" / "+total+" trang · "+failed+" trang lỗi (bấm trang để thử lại)":"Đã tải xong "+total+" trang · ghi chú tự lưu");
     })();
     if(currentUser)await mergeCloudPdfNotes();
   }catch(err){console.error(err);$("pdfPages").innerHTML='<div class="book-placeholder"><div>Không mở được PDF.<br>'+String(err.message||err)+'</div></div>';setPdfReaderStatus("Lỗi mở PDF")}
