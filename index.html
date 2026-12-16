@@ -265,7 +265,74 @@ function buildPdfToolbar(){return '<div class="pdf-tools">'+
 '<div class="pdf-tool-group"><small>🎨 Định dạng</small><label>Màu <input id="pdfInkColor" type="color" value="#e85d7f" title="Màu bút"></label><label>Nét <select id="pdfInkWidth" title="Độ dày"><option value="1.5">Mảnh</option><option value="2.6" selected>Vừa</option><option value="4.5">Đậm</option></select></label><label>Cỡ chữ <select id="pdfTextSize" title="Cỡ chữ khi chèn Text"><option value="14">14 · Nhỏ</option><option value="18">18 · Vừa nhỏ</option><option value="22" selected>22 · Vừa</option><option value="28">28 · Lớn</option><option value="36">36 · Rất lớn</option><option value="48">48 · Cực lớn</option></select></label></div>'+
 '<div class="pdf-tool-group"><small>↶ Chỉnh sửa</small><button type="button" id="pdfUndo">↶ Hoàn tác</button><button type="button" id="pdfRedo">↷ Làm lại</button></div>'+
 '<span class="pdf-status" id="pdfReaderStatus">Đang mở sách…</span></div>'}
-async function renderAnnotatedPdf(file){activePdfFile=file;pdfPageState={};pdfUndo={};pdfRedo={};const frame=$("bookFrame");frame.innerHTML='<div class="pdf-reader">'+buildPdfToolbar()+'<div class="pdf-pages" id="pdfPages"><div class="book-placeholder">Đang tải PDF…</div></div></div>';frame.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{pdfInkMode=b.dataset.tool;frame.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));setPdfReaderStatus(pdfInkMode==="pen"?"Chế độ bút viết":pdfInkMode==="highlight"?"Chế độ highlight":pdfInkMode==="text"?"Chế độ chèn chữ · bấm vào trang để nhập nội dung":pdfInkMode==="eraser"?"Chạm vào nét hoặc chữ để xóa":"Chế độ cuộn")});$("pdfInkColor").onchange=e=>pdfInkColor=e.target.value;$("pdfInkWidth").onchange=e=>pdfInkWidth=Number(e.target.value);$("pdfUndo").onclick=()=>pdfHistory("undo");$("pdfRedo").onclick=()=>pdfHistory("redo");$("pdfTextSize").onchange=e=>pdfTextFontSize=Number(e.target.value);const goToPdfPage=()=>{const field=$("pdfPageNumber"),n=Number(field.value);if(!activePdfDocument||!Number.isInteger(n)||n<1||n>activePdfDocument.numPages){setPdfReaderStatus("Nhập số trang từ 1 đến "+(activePdfDocument?.numPages||0));return}const target=[...document.querySelectorAll(".pdf-page")].find(x=>Number(x.dataset.page)===n);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});field.value=n;setPdfReaderStatus("Đã chuyển đến trang "+n)}};$("pdfGoPage").onclick=goToPdfPage;$("pdfPageNumber").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();goToPdfPage()}};try{const local=await readPdfNotes(pdfNoteKey());pdfPageState=local.pages||{};if(!window.pdfjsLib)throw new Error("Không tải được PDF.js. Hãy kiểm tra kết nối mạng.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";activePdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=$("pdfPages");pages.innerHTML="";const outputScale=Math.min(window.devicePixelRatio||1,3);for(let n=1;n<=activePdfDocument.numPages;n++){const page=await activePdfDocument.getPage(n),baseViewport=page.getViewport({scale:1}),maxWidth=Math.max(280,Math.min(1500,pages.clientWidth-30)),scale=Math.min(3,maxWidth/baseViewport.width),viewport=page.getViewport({scale});const wrap=document.createElement("div");wrap.className="pdf-page";wrap.dataset.page=n;wrap.style.width=viewport.width+"px";wrap.style.maxWidth="100%";wrap.innerHTML='<span class="pdf-page-label">Trang '+n+'</span>';const base=document.createElement("canvas");base.className="pdf-base";base.width=Math.ceil(viewport.width*outputScale);base.height=Math.ceil(viewport.height*outputScale);base.style.width="100%";base.style.height="auto";const ink=document.createElement("canvas");ink.className="pdf-ink";ink.dataset.page=n;ink.width=base.width;ink.height=base.height;wrap.append(base,ink);pages.appendChild(wrap);await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n)}$("pdfPageNumber").max=activePdfDocument.numPages;$("pdfPageTotal").textContent=activePdfDocument.numPages;setPdfReaderStatus("Sách đã mở · "+activePdfDocument.numPages+" trang · số trang theo thứ tự PDF · ghi chú tự lưu");if(currentUser)await mergeCloudPdfNotes()}catch(err){console.error(err);$("pdfPages").innerHTML='<div class="book-placeholder"><div>Không mở được PDF.<br>'+String(err.message||err)+'</div></div>';setPdfReaderStatus("Lỗi mở PDF")}}
+async function renderAnnotatedPdf(file){
+  activePdfFile=file;pdfPageState={};pdfUndo={};pdfRedo={};
+  const frame=$("bookFrame");
+  frame.innerHTML='<div class="pdf-reader">'+buildPdfToolbar()+'<div class="pdf-pages" id="pdfPages"><div class="book-placeholder">Đang chuẩn bị PDF…</div></div></div>';
+  frame.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{pdfInkMode=b.dataset.tool;frame.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));setPdfReaderStatus(pdfInkMode==="pen"?"Chế độ bút viết":pdfInkMode==="highlight"?"Chế độ tô sáng":pdfInkMode==="text"?"Chế độ chèn chữ · bấm vào trang để nhập nội dung":pdfInkMode==="eraser"?"Chạm vào nét hoặc chữ để xóa":"Chế độ di chuyển")});
+  $("pdfInkColor").onchange=e=>pdfInkColor=e.target.value;
+  $("pdfInkWidth").onchange=e=>pdfInkWidth=Number(e.target.value);
+  $("pdfUndo").onclick=()=>pdfHistory("undo");
+  $("pdfRedo").onclick=()=>pdfHistory("redo");
+  $("pdfTextSize").onchange=e=>pdfTextFontSize=Number(e.target.value);
+  const goToPdfPage=()=>{
+    const field=$("pdfPageNumber"),n=Number(field.value);
+    if(!activePdfDocument||!Number.isInteger(n)||n<1||n>activePdfDocument.numPages){setPdfReaderStatus("Nhập số trang từ 1 đến "+(activePdfDocument?.numPages||0));return}
+    const target=document.querySelector('.pdf-page[data-page="'+n+'"]');
+    if(target){target.scrollIntoView({behavior:"smooth",block:"start"});field.value=n;setPdfReaderStatus("Đang mở trang "+n+"…")}
+  };
+  $("pdfGoPage").onclick=goToPdfPage;
+  $("pdfPageNumber").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();goToPdfPage()}};
+  try{
+    const local=await readPdfNotes(pdfNoteKey());pdfPageState=local.pages||{};
+    if(!window.pdfjsLib)throw new Error("Không tải được PDF.js. Hãy kiểm tra kết nối mạng.");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    activePdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer(),disableAutoFetch:true,disableStream:true}).promise;
+    const pages=$("pdfPages");pages.innerHTML="";
+    const total=activePdfDocument.numPages;
+    $("pdfPageNumber").max=total;$("pdfPageTotal").textContent=total;
+    const firstPage=await activePdfDocument.getPage(1);
+    const firstViewport=firstPage.getViewport({scale:1});
+    const maxWidth=Math.max(280,Math.min(1200,pages.clientWidth-30));
+    const displayScale=Math.min(2.2,maxWidth/firstViewport.width);
+    const shellWidth=firstViewport.width*displayScale;
+    const shellHeight=firstViewport.height*displayScale;
+    const outputScale=Math.min(window.devicePixelRatio||1,2);
+    const pageNodes=new Map();
+    const renderPage=async(n)=>{
+      const node=pageNodes.get(n);if(!node||node.dataset.rendered==="true"||node.dataset.loading==="true")return;
+      node.dataset.loading="true";
+      try{
+        const page=n===1?firstPage:await activePdfDocument.getPage(n);
+        const viewport=page.getViewport({scale:displayScale});
+        const base=node.querySelector("canvas.pdf-base"),ink=node.querySelector("canvas.pdf-ink");
+        base.width=Math.ceil(viewport.width*outputScale);base.height=Math.ceil(viewport.height*outputScale);
+        base.style.width="100%";base.style.height="auto";
+        ink.width=base.width;ink.height=base.height;
+        node.style.width=viewport.width+"px";node.style.height=viewport.height+"px";node.style.aspectRatio="auto";
+        await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;
+        redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);
+        node.dataset.rendered="true";node.dataset.loading="false";
+      }catch(err){node.dataset.loading="false";node.dataset.renderError="true";console.error("PDF page "+n,err)}
+    };
+    for(let n=1;n<=total;n++){
+      const wrap=document.createElement("div");wrap.className="pdf-page";wrap.dataset.page=n;
+      wrap.style.width=shellWidth+"px";wrap.style.height=shellHeight+"px";wrap.style.maxWidth="100%";
+      wrap.innerHTML='<span class="pdf-page-label">Trang '+n+'</span>';
+      const base=document.createElement("canvas");base.className="pdf-base";base.width=Math.ceil(shellWidth*outputScale);base.height=Math.ceil(shellHeight*outputScale);base.style.width="100%";base.style.height="auto";
+      const ink=document.createElement("canvas");ink.className="pdf-ink";ink.dataset.page=n;ink.width=base.width;ink.height=base.height;
+      wrap.append(base,ink);pages.appendChild(wrap);pageNodes.set(n,wrap);
+    }
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){const n=Number(entry.target.dataset.page);renderPage(n);if(n>1)renderPage(n-1);if(n<total)renderPage(n+1)}
+    },{root:pages,rootMargin:"1000px 0px",threshold:0});
+    for(const node of pageNodes.values())observer.observe(node);
+    await renderPage(1);
+    renderPage(2);
+    setPdfReaderStatus("Đã mở trang đầu · "+total+" trang · các trang khác sẽ tải khi cuộn · ghi chú tự lưu");
+    if(currentUser)await mergeCloudPdfNotes();
+  }catch(err){console.error(err);$("pdfPages").innerHTML='<div class="book-placeholder"><div>Không mở được PDF.<br>'+String(err.message||err)+'</div></div>';setPdfReaderStatus("Lỗi mở PDF")}
+}
 /* ================= End PDF annotations ================= */
 
 </script></body></html>
