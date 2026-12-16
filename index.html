@@ -275,11 +275,19 @@ async function renderAnnotatedPdf(file){
   $("pdfUndo").onclick=()=>pdfHistory("undo");
   $("pdfRedo").onclick=()=>pdfHistory("redo");
   $("pdfTextSize").onchange=e=>pdfTextFontSize=Number(e.target.value);
-  const goToPdfPage=()=>{
+  let renderPdfPageOnDemand=null;
+  const goToPdfPage=async()=>{
     const field=$("pdfPageNumber"),n=Number(field.value);
     if(!activePdfDocument||!Number.isInteger(n)||n<1||n>activePdfDocument.numPages){setPdfReaderStatus("Nhập số trang từ 1 đến "+(activePdfDocument?.numPages||0));return}
     const target=document.querySelector('.pdf-page[data-page="'+n+'"]');
-    if(target){target.scrollIntoView({behavior:"smooth",block:"start"});field.value=n;setPdfReaderStatus("Đang mở trang "+n+"…")}
+    if(!target||!renderPdfPageOnDemand){setPdfReaderStatus("Trang chưa sẵn sàng, thử lại sau nhé.");return}
+    setPdfReaderStatus("Đang tải nội dung trang "+n+"…");
+    try{
+      await renderPdfPageOnDemand(n);
+      if(target.dataset.rendered!=="true")throw new Error("PDF.js chưa render xong trang này.");
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+      field.value=n;setPdfReaderStatus("Đã mở trang "+n);
+    }catch(err){console.error(err);setPdfReaderStatus("Không tải được trang "+n+" · hãy thử lại")}
   };
   $("pdfGoPage").onclick=goToPdfPage;
   $("pdfPageNumber").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();goToPdfPage()}};
@@ -300,21 +308,27 @@ async function renderAnnotatedPdf(file){
     const outputScale=Math.min(window.devicePixelRatio||1,2);
     const pageNodes=new Map();
     const renderPage=async(n)=>{
-      const node=pageNodes.get(n);if(!node||node.dataset.rendered==="true"||node.dataset.loading==="true")return;
+      const node=pageNodes.get(n);if(!node||node.dataset.rendered==="true")return;
+      if(node._pdfRenderPromise)return node._pdfRenderPromise;
       node.dataset.loading="true";
-      try{
-        const page=n===1?firstPage:await activePdfDocument.getPage(n);
-        const viewport=page.getViewport({scale:displayScale});
-        const base=node.querySelector("canvas.pdf-base"),ink=node.querySelector("canvas.pdf-ink");
-        base.width=Math.ceil(viewport.width*outputScale);base.height=Math.ceil(viewport.height*outputScale);
-        base.style.width="100%";base.style.height="auto";
-        ink.width=base.width;ink.height=base.height;
-        node.style.width=viewport.width+"px";node.style.height=viewport.height+"px";node.style.aspectRatio="auto";
-        await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;
-        redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);
-        node.dataset.rendered="true";node.dataset.loading="false";
-      }catch(err){node.dataset.loading="false";node.dataset.renderError="true";console.error("PDF page "+n,err)}
+      node._pdfRenderPromise=(async()=>{
+        try{
+          const page=n===1?firstPage:await activePdfDocument.getPage(n);
+          const viewport=page.getViewport({scale:displayScale});
+          const base=node.querySelector("canvas.pdf-base"),ink=node.querySelector("canvas.pdf-ink");
+          base.width=Math.ceil(viewport.width*outputScale);base.height=Math.ceil(viewport.height*outputScale);
+          base.style.width="100%";base.style.height="auto";
+          ink.width=base.width;ink.height=base.height;
+          node.style.width=viewport.width+"px";node.style.height=viewport.height+"px";node.style.aspectRatio="auto";
+          await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;
+          redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);
+          node.dataset.rendered="true";node.dataset.loading="false";node.dataset.renderError="false";
+        }catch(err){node.dataset.loading="false";node.dataset.renderError="true";console.error("PDF page "+n,err);throw err}
+        finally{node._pdfRenderPromise=null}
+      })();
+      return node._pdfRenderPromise;
     };
+    renderPdfPageOnDemand=renderPage;
     for(let n=1;n<=total;n++){
       const wrap=document.createElement("div");wrap.className="pdf-page";wrap.dataset.page=n;
       wrap.style.width=shellWidth+"px";wrap.style.height=shellHeight+"px";wrap.style.maxWidth="100%";
