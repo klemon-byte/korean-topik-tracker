@@ -39,7 +39,7 @@ header,.hero,.layout,.garden{position:relative;z-index:1}.topbar{display:flex;ju
 .pdf-page{position:relative;background:white;box-shadow:0 2px 12px #46343a20;line-height:0;max-width:100%}
 .pdf-page canvas.pdf-base{display:block;max-width:100%;height:auto}
 .pdf-page canvas.pdf-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.pdf-page-error{position:absolute;inset:0;width:100%;border:0;background:#fffaf0;color:#936b45;font:13px sans-serif;cursor:pointer;z-index:3;padding:12px}
-.pdf-page-jump,.pdf-font-size{display:flex;align-items:center;gap:4px;color:#925d6b;font-size:11px;white-space:nowrap}.pdf-page-jump input{width:52px;border:1px solid #f0dfe2;border-radius:7px;padding:6px 5px;color:#754d58;background:#fff;text-align:center}.pdf-page-jump button{padding:6px 8px}.pdf-font-size select{padding:6px 7px;max-width:82px}.pdf-text-layer{position:absolute;inset:0;z-index:4;pointer-events:none}.pdf-text-object{position:absolute;min-width:48px;min-height:24px;padding:2px 4px;white-space:pre-wrap;overflow:visible;line-height:1.35;pointer-events:auto;cursor:text;border:1px solid transparent;background:transparent;box-sizing:border-box}.pdf-text-object.selected{border:1px dashed #e98fa2;background:#ffffff18}.pdf-text-content{width:100%;height:100%;min-height:1em;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}.pdf-text-content[contenteditable="true"]{cursor:text;outline:1px solid #e98fa2;background:#fffdf9b8}.pdf-text-move{display:none;position:absolute;left:0;top:-19px;border:1px solid #e9a1b0;background:#fff7f8;color:#925d6b;border-radius:5px;padding:0 5px;height:17px;font-size:11px;cursor:grab;touch-action:none}.pdf-text-object.selected .pdf-text-move{display:block}.pdf-text-resize{display:none;position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border:1px solid #fff;background:#e98fa2;border-radius:3px;cursor:nwse-resize;touch-action:none}.pdf-text-object.selected .pdf-text-resize{display:block}.pdf-text-controls select,.pdf-text-controls input{max-width:105px;border:1px solid #f0dfe2;border-radius:6px;padding:4px 5px;background:#fff;color:#754d58;font-size:10px}.pdf-text-controls input[data-size]{width:48px}.pdf-text-controls input[data-color]{width:27px;height:25px;padding:2px}.pdf-text-controls button.active{background:#ffe0e6;border-color:#f2a7b6}.pdf-text-controls{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid #efa9b8;border-radius:9px;box-shadow:0 4px 14px #46343a30;white-space:nowrap}
+.pdf-page-jump,.pdf-font-size{display:flex;align-items:center;gap:4px;color:#925d6b;font-size:11px;white-space:nowrap}.pdf-page-jump input{width:52px;border:1px solid #f0dfe2;border-radius:7px;padding:6px 5px;color:#754d58;background:#fff;text-align:center}.pdf-page-jump button{padding:6px 8px}.pdf-font-size select{padding:6px 7px;max-width:82px}.pdf-text-layer{position:absolute;inset:0;z-index:4;pointer-events:none}.pdf-text-object{position:absolute;min-width:48px;min-height:24px;padding:2px 4px;white-space:pre-wrap;overflow:visible;line-height:1.35;pointer-events:auto;cursor:text;border:1px solid transparent;background:transparent;box-sizing:border-box}.pdf-text-object.selected{border:1.5px dashed #1687d9;background:#ffffff08}.pdf-text-content{width:100%;height:100%;min-height:1em;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}.pdf-text-content[contenteditable="true"]{cursor:text;outline:1px solid #e98fa2;background:#fffdf9b8}.pdf-text-content:empty:before{content:attr(data-placeholder);color:#89919a;pointer-events:none}.pdf-text-content[contenteditable="true"]:empty:before{color:#89919a}.pdf-text-move{display:none;position:absolute;left:-18px;top:0;border:1px solid #e9a1b0;background:#fff7f8;color:#925d6b;border-radius:5px;padding:0 5px;height:100%;min-height:28px;font-size:11px;cursor:grab;touch-action:none;border-radius:4px 0 0 4px}.pdf-text-object.selected .pdf-text-move{display:block}.pdf-text-resize{display:none;position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:12px;height:12px;border:1px solid #fff;background:#e98fa2;border-radius:3px;cursor:nwse-resize;touch-action:none}.pdf-text-object.selected .pdf-text-resize{display:block}.pdf-text-controls{gap:7px;padding:7px 10px;border:1px solid #d7dce2;border-radius:8px;box-shadow:0 3px 12px #0002;background:#fff}.pdf-text-controls button{min-width:30px;height:29px;border:0;border-radius:5px;background:#fff;color:#343a40;font-size:16px;cursor:pointer}.pdf-text-controls button:hover{background:#edf5fb}.pdf-text-controls sup{font-size:10px}.pdf-text-color{position:relative;display:grid;place-items:center;width:31px;height:29px;font-weight:700;cursor:pointer}.pdf-text-color input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pdf-text-separator{height:25px;border-left:1px solid #d7dce2}.pdf-text-controls{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid #efa9b8;border-radius:9px;box-shadow:0 4px 14px #46343a30;white-space:nowrap}
 .pdf-text-controls button{border:1px solid #f0dfe2;background:#fff7f8;color:#925d6b;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
 .pdf-text-controls button[data-drag]{background:#ffe8ed;cursor:grab;touch-action:none}
 .pdf-text-editor{position:absolute;z-index:5;width:min(300px,calc(100% - 16px));padding:7px;background:#fff;border:1px solid #f0a8b7;border-radius:10px;box-shadow:0 5px 20px #46343a30;line-height:normal}.pdf-text-editor textarea{display:block;width:100%;min-height:58px;resize:both;border:1px solid #eee0e3;border-radius:7px;padding:8px;font:14px/1.5 "Be Vietnam Pro","Noto Sans KR",sans-serif;outline:none;ime-mode:auto}.pdf-text-editor textarea:focus{border-color:#e98fa2}.pdf-text-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.pdf-text-actions button{border:1px solid #f0dfe2;background:#fff7f8;color:#925d6b;border-radius:7px;padding:6px 10px;font-size:11px}.pdf-text-actions button[data-insert]{background:#ffb7c5;color:#fff;border-color:#ffb7c5}.pdf-page-label{position:absolute;top:5px;right:7px;z-index:2;background:#ffffffd9;border-radius:8px;padding:3px 6px;font:10px sans-serif;color:#8c777c}
@@ -261,7 +261,8 @@ function pdfTextStyle(el,item,rect){
   el.style.fontStyle=item.italic?"italic":"normal";
   el.style.textDecoration=item.underline?"underline":"none";
   el.style.textAlign=item.align||"left";
-  el.style.lineHeight="1.35";
+  el.style.lineHeight=(item.lineHeight||1.35);
+  el.style.letterSpacing=(item.letterSpacing||0)+"px";
 }
 function renderPdfTextLayer(pageNo){
   const page=document.querySelector('.pdf-page[data-page="'+pageNo+'"]');
@@ -291,27 +292,26 @@ function renderPdfTextLayer(pageNo){
     const content=document.createElement("div");
     content.className="pdf-text-content";
     content.textContent=item.text||"";
-    content.setAttribute("aria-label","Văn bản PDF; nhấp đúp để chỉnh sửa");
+    content.dataset.placeholder="Start typing here...";
+    content.setAttribute("aria-label","Nhập văn bản PDF");
     obj.append(grip,content);
     const resize=document.createElement("span");
     resize.className="pdf-text-resize";resize.title="Kéo để thay đổi kích thước";
     obj.appendChild(resize);
-    obj.addEventListener("click",e=>{e.stopPropagation();selectPdfText(pageNo,item.id)});
-    content.addEventListener("dblclick",e=>{
-      e.stopPropagation();selectPdfText(pageNo,item.id);
-      content.contentEditable="true";content.focus();
-      const range=document.createRange();range.selectNodeContents(content);range.collapse(false);
-      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    obj.addEventListener("click",e=>{e.stopPropagation();selectPdfText(pageNo,item.id,true)});
+    content.addEventListener("input",()=>{
+      const current=(pdfPageState[pageNo]||[]).find(x=>x.id===item.id);
+      if(current){current.text=content.innerText.replace(/\r/g,"");queuePdfNoteSave()}
     });
     content.addEventListener("keydown",e=>{
       if(e.key==="Escape"){e.preventDefault();content.blur()}
       if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();content.blur()}
     });
     content.addEventListener("blur",()=>{
-      if(content.contentEditable!=="true")return;
-      content.contentEditable="false";
       const current=(pdfPageState[pageNo]||[]).find(x=>x.id===item.id);
-      if(current){current.text=content.innerText.replace(/\r/g,"");queuePdfNoteSave()}
+      if(current)current.text=content.innerText.replace(/\r/g,"");
+      content.contentEditable="false";
+      queuePdfNoteSave();
     });
     grip.addEventListener("pointerdown",e=>{
       e.preventDefault();e.stopPropagation();pdfTextSnapshot(pageNo);
@@ -329,7 +329,7 @@ function renderPdfTextLayer(pageNo){
       e.preventDefault();e.stopPropagation();pdfTextSnapshot(pageNo);resize.setPointerCapture(e.pointerId);
       const startX=e.clientX,startY=e.clientY,startW=obj.getBoundingClientRect().width,startH=obj.getBoundingClientRect().height;
       const move=ev=>{
-        const w=Math.max(55,startW+ev.clientX-startX),h=Math.max(28,startH+ev.clientY-startY),r=canvas.getBoundingClientRect();
+        const w=Math.max(80,startW+ev.clientX-startX),h=Math.max(36,startH+ev.clientY-startY),r=canvas.getBoundingClientRect();
         obj.style.width=w+"px";obj.style.height=h+"px";
         item.box={width:w/r.width,height:h/r.height};
       };
@@ -339,7 +339,7 @@ function renderPdfTextLayer(pageNo){
     layer.appendChild(obj);
   }
 }
-function selectPdfText(pageNo,id){
+function selectPdfText(pageNo,id,editNow=false){
   const page=document.querySelector('.pdf-page[data-page="'+pageNo+'"]');
   const item=(pdfPageState[pageNo]||[]).find(x=>x.id===id);
   if(!page||!item)return;
@@ -347,38 +347,40 @@ function selectPdfText(pageNo,id){
   page.querySelectorAll(".pdf-text-object").forEach(el=>el.classList.toggle("selected",el.dataset.textId===id));
   page.querySelector(".pdf-text-controls")?.remove();
   const bar=document.createElement("div");bar.className="pdf-text-controls";
-  bar.innerHTML='<select data-font aria-label="Phông chữ"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Times New Roman, serif">Times New Roman</option><option value="Be Vietnam Pro, sans-serif">Be Vietnam Pro</option><option value="Noto Sans KR, sans-serif">Noto Sans KR</option></select><input data-size type="number" min="8" max="96" title="Cỡ chữ"><button type="button" data-bold title="Đậm"><b>B</b></button><button type="button" data-italic title="Nghiêng"><i>I</i></button><button type="button" data-underline title="Gạch chân"><u>U</u></button><input data-color type="color" title="Màu chữ"><select data-align title="Căn lề"><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select><button type="button" data-delete title="Xóa văn bản">Xóa</button><button type="button" data-close title="Bỏ chọn">✓</button>';
+  bar.innerHTML='<label class="pdf-text-color" title="Màu chữ">A<input data-color type="color" aria-label="Màu chữ"></label><button type="button" data-larger title="Tăng cỡ chữ">A<sup>+</sup></button><button type="button" data-smaller title="Giảm cỡ chữ">A<sup>−</sup></button><span class="pdf-text-separator"></span><button type="button" data-wide title="Giãn chiều ngang chữ">A↔</button><button type="button" data-line title="Giãn dòng">A↕</button><span class="pdf-text-separator"></span><button type="button" data-delete title="Xóa hộp văn bản">♧</button>';
   page.appendChild(bar);
   const canvas=page.querySelector("canvas.pdf-ink"),obj=page.querySelector('.pdf-text-object[data-text-id="'+id+'"]');
   const position=()=>{
     if(!obj)return;
     const p=page.getBoundingClientRect(),o=obj.getBoundingClientRect();
-    bar.style.left=Math.max(4,Math.min(p.width-340,o.left-p.left))+"px";
-    bar.style.top=Math.max(4,o.top-p.top-43)+"px";
+    bar.style.left=Math.max(4,Math.min(p.width-bar.offsetWidth-4,o.left-p.left))+"px";
+    bar.style.top=Math.max(4,o.top-p.top-bar.offsetHeight-9)+"px";
   };
   position();
-  const font=bar.querySelector("[data-font]"),size=bar.querySelector("[data-size]"),color=bar.querySelector("[data-color]"),align=bar.querySelector("[data-align]");
-  font.value=item.fontFamily||"Arial, sans-serif";size.value=item.fontSize||22;color.value=item.color||"#333333";align.value=item.align||"left";
+  const color=bar.querySelector("[data-color]");
+  color.value=item.color||"#333333";
   const update=patch=>{
     pdfTextSnapshot(pageNo);Object.assign(item,patch);
-    const current=page.querySelector('.pdf-text-object[data-text-id="'+id+'"]');
-    if(current)pdfTextStyle(current,item,canvas.getBoundingClientRect());
+    if(obj)pdfTextStyle(obj,item,canvas.getBoundingClientRect());
     queuePdfNoteSave();
   };
-  font.onchange=()=>update({fontFamily:font.value});
-  size.onchange=()=>update({fontSize:Math.max(8,Math.min(96,Number(size.value)||22))});
-  color.onchange=()=>update({color:color.value});
-  align.onchange=()=>update({align:align.value});
-  for(const [attr,prop] of [["bold","bold"],["italic","italic"],["underline","underline"]]){
-    const btn=bar.querySelector("[data-"+attr+"]");
-    btn.classList.toggle("active",!!item[prop]);
-    btn.onclick=()=>{update({[prop]:!item[prop]});btn.classList.toggle("active",!!item[prop])};
-  }
+  color.oninput=()=>update({color:color.value});
+  bar.querySelector("[data-larger]").onclick=()=>update({fontSize:Math.min(96,(item.fontSize||22)+2)});
+  bar.querySelector("[data-smaller]").onclick=()=>update({fontSize:Math.max(8,(item.fontSize||22)-2)});
+  bar.querySelector("[data-wide]").onclick=()=>update({letterSpacing:Math.min(8,(item.letterSpacing||0)+.25)});
+  bar.querySelector("[data-line]").onclick=()=>update({lineHeight:Math.min(2.5,(item.lineHeight||1.35)+.1)});
   bar.querySelector("[data-delete]").onclick=()=>{
     pdfTextSnapshot(pageNo);pdfPageState[pageNo]=(pdfPageState[pageNo]||[]).filter(x=>x.id!==id);
     pdfSelectedTextId=null;renderPdfTextLayer(pageNo);queuePdfNoteSave();
   };
-  bar.querySelector("[data-close]").onclick=()=>{bar.remove();pdfSelectedTextId=null;page.querySelectorAll(".pdf-text-object").forEach(el=>el.classList.remove("selected"))};
+  if(editNow){
+    const content=obj?.querySelector(".pdf-text-content");
+    if(content){
+      content.contentEditable="true";content.focus();
+      const range=document.createRange();range.selectNodeContents(content);range.collapse(false);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    }
+  }
 }
 function createPdfTextAtPoint(canvas,pageNo,event){
   const page=canvas.closest(".pdf-page"),rect=canvas.getBoundingClientRect();
