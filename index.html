@@ -149,7 +149,18 @@ const QUOTES=[
 ["오빠가 기다리고 있어! 오늘 단어 10개만 더 외우자!","Oppa đang đợi em đấy! Hôm nay học thêm 10 từ vựng nữa thôi nào!"],
 ["한국어 못하면 안효섭이랑 어떻게 대화할 거야? 정신 차려!","Không biết tiếng Hàn thì nói chuyện với anh ấy kiểu gì? Tỉnh táo lên học bài đi!"],
 ["토픽 4급 따고 서울 가서 길 물어보는 척하자!","Lấy bằng TOPIK 4 rồi sang Seoul giả vờ hỏi đường thôi!"],
-["오늘의 게으름은 내일의 눈물, 오늘의 열공은 내일의 꽃길!","Sự lười biếng hôm nay là nước mắt ngày mai, chăm chỉ hôm nay là con đường trải hoa ngày mai!"]
+["오늘의 게으름은 내일의 눈물, 오늘의 열공은 내일의 꽃길!","Sự lười biếng hôm nay là nước mắt ngày mai, chăm chỉ hôm nay là con đường trải hoa ngày mai!"],
+["정신 차려! 네 미래의 남편은 베트남어 못 해!","Tỉnh táo lên! Chồng tương lai của em không biết tiếng Việt đâu!"],
+["오늘 공부 안 하면 내일의 나도 오늘의 나를 싫어할 거야!","Hôm nay không học thì ngày mai chính mình cũng muốn block chính mình đó!"],
+["단어를 외워! 서울에서 파파고랑 연애할 거야?","Học từ vựng đi! Sang Seoul rồi định yêu đương với Papago à?"],
+["포기하지 마! 너는 이미 침대와의 싸움에서 충분히 졌어!","Đừng bỏ cuộc! Em đã thua chiếc giường quá nhiều trận rồi, đừng thua luôn TOPIK nữa!"],
+["하루에 10분이라도 좋아! 미래의 너는 그 10분을 기억할 거야!","10 phút cũng được! Phiên bản tương lai sẽ cảm ơn em vì 10 phút hôm nay đó!"],
+["합격은 운명이 아니라 매일 조금씩 쌓은 결과야!","Đậu TOPIK không phải định mệnh, mà là hậu quả của việc ngày nào cũng học một chút!"],
+["지금은 문법과 싸우지만, 나중에는 한국어로 플러팅할 거야!","Bây giờ vật lộn với ngữ pháp, sau này dùng tiếng Hàn để thả thính!"],
+["쉬어도 돼. 하지만 책과 완전히 헤어지지는 마!","Nghỉ thì được, nhưng đừng chia tay sách vở luôn nha!"],
+["오늘 한 페이지! 내일 한 단계! 결국 서울까지 간다!","Hôm nay một trang, ngày mai một bậc, rồi cũng có ngày em đặt chân đến Seoul!"],
+["게으름아 비켜! 내 인생의 주인공은 나야!","Lười biếng né ra! Nhân vật chính cuộc đời này là tôi!"],
+["시험은 나를 평가하지만, 내가 나를 포기할 이유는 없어!","Kỳ thi có quyền chấm điểm em, chứ không có quyền khiến em bỏ cuộc!"]
 ];
 const KEY="beotkkotTopikTracker_v1";let data=JSON.parse(localStorage.getItem(KEY)||'{"records":{},"stage":1}'),view=new Date(2026,11,1),selected="2026-12-10",activeStage=1,photoIndex=0,pdfUrl=null;data.lessonProgress=data.lessonProgress||{};
 const $=id=>document.getElementById(id),fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,parse=k=>{let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)},saveData=()=>localStorage.setItem(KEY,JSON.stringify(data));
