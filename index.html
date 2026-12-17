@@ -39,7 +39,7 @@ header,.hero,.layout,.garden{position:relative;z-index:1}.topbar{display:flex;ju
 .pdf-page{position:relative;background:white;box-shadow:0 2px 12px #46343a20;line-height:0;max-width:100%}
 .pdf-page canvas.pdf-base{display:block;max-width:100%;height:auto}
 .pdf-page canvas.pdf-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.pdf-page-error{position:absolute;inset:0;width:100%;border:0;background:#fffaf0;color:#936b45;font:13px sans-serif;cursor:pointer;z-index:3;padding:12px}
-.pdf-page-jump,.pdf-font-size{display:flex;align-items:center;gap:4px;color:#925d6b;font-size:11px;white-space:nowrap}.pdf-page-jump input{width:52px;border:1px solid #f0dfe2;border-radius:7px;padding:6px 5px;color:#754d58;background:#fff;text-align:center}.pdf-page-jump button{padding:6px 8px}.pdf-font-size select{padding:6px 7px;max-width:82px}.pdf-text-controls{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid #efa9b8;border-radius:9px;box-shadow:0 4px 14px #46343a30;white-space:nowrap}
+.pdf-page-jump,.pdf-font-size{display:flex;align-items:center;gap:4px;color:#925d6b;font-size:11px;white-space:nowrap}.pdf-page-jump input{width:52px;border:1px solid #f0dfe2;border-radius:7px;padding:6px 5px;color:#754d58;background:#fff;text-align:center}.pdf-page-jump button{padding:6px 8px}.pdf-font-size select{padding:6px 7px;max-width:82px}.pdf-text-layer{position:absolute;inset:0;z-index:4;pointer-events:none}.pdf-text-object{position:absolute;min-width:48px;min-height:24px;padding:2px 4px;white-space:pre-wrap;overflow:visible;line-height:1.35;pointer-events:auto;cursor:text;border:1px solid transparent;background:transparent;box-sizing:border-box}.pdf-text-object.selected{border:1px dashed #e98fa2;background:#ffffff18}.pdf-text-content{width:100%;height:100%;min-height:1em;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}.pdf-text-content[contenteditable="true"]{cursor:text;outline:1px solid #e98fa2;background:#fffdf9b8}.pdf-text-move{display:none;position:absolute;left:0;top:-19px;border:1px solid #e9a1b0;background:#fff7f8;color:#925d6b;border-radius:5px;padding:0 5px;height:17px;font-size:11px;cursor:grab;touch-action:none}.pdf-text-object.selected .pdf-text-move{display:block}.pdf-text-resize{display:none;position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border:1px solid #fff;background:#e98fa2;border-radius:3px;cursor:nwse-resize;touch-action:none}.pdf-text-object.selected .pdf-text-resize{display:block}.pdf-text-controls select,.pdf-text-controls input{max-width:105px;border:1px solid #f0dfe2;border-radius:6px;padding:4px 5px;background:#fff;color:#754d58;font-size:10px}.pdf-text-controls input[data-size]{width:48px}.pdf-text-controls input[data-color]{width:27px;height:25px;padding:2px}.pdf-text-controls button.active{background:#ffe0e6;border-color:#f2a7b6}.pdf-text-controls{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid #efa9b8;border-radius:9px;box-shadow:0 4px 14px #46343a30;white-space:nowrap}
 .pdf-text-controls button{border:1px solid #f0dfe2;background:#fff7f8;color:#925d6b;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
 .pdf-text-controls button[data-drag]{background:#ffe8ed;cursor:grab;touch-action:none}
 .pdf-text-editor{position:absolute;z-index:5;width:min(300px,calc(100% - 16px));padding:7px;background:#fff;border:1px solid #f0a8b7;border-radius:10px;box-shadow:0 5px 20px #46343a30;line-height:normal}.pdf-text-editor textarea{display:block;width:100%;min-height:58px;resize:both;border:1px solid #eee0e3;border-radius:7px;padding:8px;font:14px/1.5 "Be Vietnam Pro","Noto Sans KR",sans-serif;outline:none;ime-mode:auto}.pdf-text-editor textarea:focus{border-color:#e98fa2}.pdf-text-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.pdf-text-actions button{border:1px solid #f0dfe2;background:#fff7f8;color:#925d6b;border-radius:7px;padding:6px 10px;font-size:11px}.pdf-text-actions button[data-insert]{background:#ffb7c5;color:#fff;border-color:#ffb7c5}.pdf-page-label{position:absolute;top:5px;right:7px;z-index:2;background:#ffffffd9;border-radius:8px;padding:3px 6px;font:10px sans-serif;color:#8c777c}
@@ -243,79 +243,154 @@ async function readPdfNotes(key){const db=await openPdfNoteDB();return new Promi
 async function writePdfNotes(key,value){const db=await openPdfNoteDB();return new Promise((resolve,reject)=>{const tx=db.transaction("annotations","readwrite");tx.objectStore("annotations").put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
 function pdfNoteKey(){return "stage-"+activeStage}
 function makePdfId(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2))}
-function redrawPdfCanvas(canvas,strokes){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);for(const s of (strokes||[])){if(s.tool==="text"&&s.points?.length&&s.text){ctx.save();ctx.globalAlpha=1;ctx.fillStyle=s.color||"#333333";ctx.font="600 "+((s.fontSize||22)*canvas.width/900)+"px Arial,sans-serif";ctx.textBaseline="top";String(s.text).split("\\n").forEach((line,i)=>ctx.fillText(line,s.points[0].x*canvas.width,s.points[0].y*canvas.height+i*(s.fontSize||22)*canvas.width/900*1.35));ctx.restore();continue}if(!s.points||!s.points.length)continue;ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=s.tool==="highlight"?0.32:1;ctx.strokeStyle=s.color||(s.tool==="highlight"?"#ffe66d":"#e85d7f");ctx.lineWidth=(s.width||(s.tool==="highlight"?14:2.6))*canvas.width/900;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();s.points.forEach((p,i)=>{const x=p.x*canvas.width,y=p.y*canvas.height;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});if(s.points.length===1){const p=s.points[0];ctx.lineTo(p.x*canvas.width+.1,p.y*canvas.height+.1)}ctx.stroke();ctx.restore()}}
+function redrawPdfCanvas(canvas,strokes){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);for(const s of (strokes||[])){if(s.tool==="text")continue;if(!s.points||!s.points.length)continue;ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=s.tool==="highlight"?0.32:1;ctx.strokeStyle=s.color||(s.tool==="highlight"?"#ffe66d":"#e85d7f");ctx.lineWidth=(s.width||(s.tool==="highlight"?14:2.6))*canvas.width/900;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();s.points.forEach((p,i)=>{const x=p.x*canvas.width,y=p.y*canvas.height;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});if(s.points.length===1){const p=s.points[0];ctx.lineTo(p.x*canvas.width+.1,p.y*canvas.height+.1)}ctx.stroke();ctx.restore()}}
 function queuePdfNoteSave(){clearTimeout(pdfSaveTimer);pdfSaveTimer=setTimeout(savePdfNotes,500)}
 async function savePdfNotes(){const key=pdfNoteKey(),payload={pages:pdfPageState,updatedAt:Date.now()};try{await writePdfNotes(key,payload);if(currentUser){const {error}=await sb.from("pdf_annotations").upsert({user_id:currentUser.id,stage_id:activeStage,payload,updated_at:new Date().toISOString()},{onConflict:"user_id,stage_id"});if(error)setAuthMessage("Nét bút đã lưu trên thiết bị; đồng bộ PDF chưa thành công: "+error.message,true);else setPdfReaderStatus("Đã lưu và đồng bộ ghi chú ✨")}else setPdfReaderStatus("Đã lưu ghi chú trên thiết bị · đăng nhập để đồng bộ")}catch(err){setPdfReaderStatus("Không lưu được ghi chú: "+err.message);console.error(err)}}
 function setPdfReaderStatus(msg){const el=document.getElementById("pdfReaderStatus");if(el)el.textContent=msg}
-async function mergeCloudPdfNotes(){if(!currentUser)return;try{const {data:rows,error}=await sb.from("pdf_annotations").select("payload").eq("user_id",currentUser.id).eq("stage_id",activeStage).maybeSingle();if(error){setPdfReaderStatus("Chưa tải được ghi chú cloud: "+error.message);return}if(rows?.payload?.pages){const cloud=rows.payload.pages;for(const [page,strokes] of Object.entries(cloud)){const local=pdfPageState[page]||[];const map=new Map([...local,...(strokes||[])].map(s=>[s.id,s]));pdfPageState[page]=[...map.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}for(const c of document.querySelectorAll("canvas.pdf-ink")){const p=c.dataset.page;redrawPdfCanvas(c,pdfPageState[p]||[])}await writePdfNotes(pdfNoteKey(),{pages:pdfPageState,updatedAt:Date.now()});setPdfReaderStatus("Đã tải và gộp ghi chú từ tài khoản ☁️")}}catch(err){setPdfReaderStatus("Lỗi tải ghi chú cloud: "+err.message)}}
-function openPdfTextEditor(canvas,pageNo,event){
-  const page=canvas.closest(".pdf-page"),rect=canvas.getBoundingClientRect(),pageRect=page.getBoundingClientRect();
-  page.querySelector(".pdf-text-editor")?.remove();
-  const p={x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))};
-  const editor=document.createElement("div");editor.className="pdf-text-editor";
-  editor.style.left=(event.clientX-pageRect.left)+"px";editor.style.top=(event.clientY-pageRect.top)+"px";
-  editor.innerHTML='<textarea lang="ko" inputmode="text" aria-label="Nhập văn bản trên PDF" placeholder="Nhập nội dung..."></textarea><div class="pdf-text-actions"><button type="button" data-cancel>Hủy</button><button type="button" data-insert>Chèn</button></div>';
-  page.appendChild(editor);
-  const input=editor.querySelector("textarea");input.focus();
-  const close=()=>editor.remove();
-  editor.querySelector("[data-cancel]").onclick=close;
-  editor.querySelector("[data-insert]").onclick=()=>{const value=input.value.trim();if(!value){input.focus();return}
-    pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...(pdfPageState[pageNo]||[])]);pdfRedo[pageNo]=[];
-    pdfPageState[pageNo]=[...(pdfPageState[pageNo]||[]),{id:makePdfId(),tool:"text",text:value,color:pdfInkColor,fontSize:pdfTextFontSize,createdAt:Date.now(),points:[p]}];
-    redrawPdfCanvas(canvas,pdfPageState[pageNo]);queuePdfNoteSave();close();
-  };
-  input.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();editor.querySelector("[data-insert]").click()}});
+async function mergeCloudPdfNotes(){if(!currentUser)return;try{const {data:rows,error}=await sb.from("pdf_annotations").select("payload").eq("user_id",currentUser.id).eq("stage_id",activeStage).maybeSingle();if(error){setPdfReaderStatus("Chưa tải được ghi chú cloud: "+error.message);return}if(rows?.payload?.pages){const cloud=rows.payload.pages;for(const [page,strokes] of Object.entries(cloud)){const local=pdfPageState[page]||[];const map=new Map([...local,...(strokes||[])].map(s=>[s.id,s]));pdfPageState[page]=[...map.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}for(const c of document.querySelectorAll("canvas.pdf-ink")){const p=c.dataset.page;redrawPdfCanvas(c,pdfPageState[p]||[]);renderPdfTextLayer(Number(p))}await writePdfNotes(pdfNoteKey(),{pages:pdfPageState,updatedAt:Date.now()});setPdfReaderStatus("Đã tải và gộp ghi chú từ tài khoản ☁️")}}catch(err){setPdfReaderStatus("Lỗi tải ghi chú cloud: "+err.message)}}
+function pdfTextSnapshot(pageNo){
+  pdfUndo[pageNo]=pdfUndo[pageNo]||[];
+  pdfUndo[pageNo].push((pdfPageState[pageNo]||[]).map(s=>({...s,points:s.points?.map(p=>({...p})),box:s.box?{...s.box}:undefined})));
+  pdfRedo[pageNo]=[];
 }
-function openPdfTextControls(canvas,pageNo,index){
-  const page=canvas.closest(".pdf-page"),item=pdfPageState[pageNo]?.[index];
-  if(!item||item.tool!=="text")return;
+function pdfTextStyle(el,item,rect){
+  el.style.color=item.color||"#333333";
+  el.style.fontFamily=item.fontFamily||"Arial, sans-serif";
+  el.style.fontSize=((item.fontSize||22)*rect.width/900)+"px";
+  el.style.fontWeight=item.bold?"700":"400";
+  el.style.fontStyle=item.italic?"italic":"normal";
+  el.style.textDecoration=item.underline?"underline":"none";
+  el.style.textAlign=item.align||"left";
+  el.style.lineHeight="1.35";
+}
+function renderPdfTextLayer(pageNo){
+  const page=document.querySelector('.pdf-page[data-page="'+pageNo+'"]');
+  const canvas=page?.querySelector("canvas.pdf-ink");
+  if(!page||!canvas)return;
+  page.querySelector(".pdf-text-layer")?.remove();
   page.querySelector(".pdf-text-controls")?.remove();
-  const rect=canvas.getBoundingClientRect(),pageRect=page.getBoundingClientRect();
-  const fontScale=rect.width/900,fs=(item.fontSize||22)*fontScale;
-  const left=item.points[0].x*rect.width,top=item.points[0].y*rect.height;
-  const bar=document.createElement("div");bar.className="pdf-text-controls";
-  bar.style.left=Math.max(4,Math.min(pageRect.width-210,left))+"px";
-  bar.style.top=Math.max(4,top-42)+"px";
-  bar.innerHTML='<button type="button" data-drag title="Kéo để di chuyển chữ">⠿ Di chuyển</button><button type="button" data-smaller title="Thu nhỏ chữ">A−</button><button type="button" data-larger title="Phóng to chữ">A+</button><button type="button" data-done title="Đóng">✓</button>';
-  page.appendChild(bar);
-  const snapshot=()=>{pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...(pdfPageState[pageNo]||[]).map(s=>({...s,points:s.points?.map(p=>({...p}))}))]);pdfRedo[pageNo]=[]};
-  const resize=delta=>{
-    const current=pdfPageState[pageNo]?.[index];if(!current)return;
-    snapshot();current.fontSize=Math.max(8,Math.min(96,(current.fontSize||22)+delta));
-    redrawPdfCanvas(canvas,pdfPageState[pageNo]);queuePdfNoteSave();
-  };
-  bar.querySelector("[data-smaller]").onclick=()=>resize(-2);
-  bar.querySelector("[data-larger]").onclick=()=>resize(2);
-  bar.querySelector("[data-done]").onclick=()=>bar.remove();
-  const grip=bar.querySelector("[data-drag]");
-  grip.addEventListener("pointerdown",e=>{
-    e.preventDefault();e.stopPropagation();grip.setPointerCapture(e.pointerId);
-    snapshot();const startX=e.clientX,startY=e.clientY,start={...item.points[0]};
-    const move=ev=>{
-      const r=canvas.getBoundingClientRect();
-      item.points[0]={x:Math.max(0,Math.min(1,start.x+(ev.clientX-startX)/r.width)),y:Math.max(0,Math.min(1,start.y+(ev.clientY-startY)/r.height))};
-      redrawPdfCanvas(canvas,pdfPageState[pageNo]);
-      const now=item.points[0],pr=page.getBoundingClientRect();
-      bar.style.left=Math.max(4,Math.min(pr.width-210,now.x*r.width))+"px";
-      bar.style.top=Math.max(4,now.y*r.height-42)+"px";
-    };
-    const finish=()=>{grip.removeEventListener("pointermove",move);grip.removeEventListener("pointerup",finish);grip.removeEventListener("pointercancel",finish);queuePdfNoteSave()};
-    grip.addEventListener("pointermove",move);grip.addEventListener("pointerup",finish);grip.addEventListener("pointercancel",finish);
-  });
-}
-function findPdfTextAtPoint(canvas,pageNo,event){
-  const r=canvas.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top,items=pdfPageState[pageNo]||[];
-  for(let i=items.length-1;i>=0;i--){
-    const s=items[i];if(s.tool!=="text"||!s.points?.length)continue;
-    const fs=(s.fontSize||22)*r.width/900,ctx=canvas.getContext("2d");ctx.save();ctx.font="600 "+fs+"px Arial,sans-serif";
-    const lines=String(s.text||"").split(/\n/),w=Math.max(8,...lines.map(line=>ctx.measureText(line).width)),h=Math.max(fs*1.5,lines.length*fs*1.35);ctx.restore();
-    const left=s.points[0].x*r.width,top=s.points[0].y*r.height;
-    if(x>=left-10&&x<=left+w+10&&y>=top-10&&y<=top+h+10)return i;
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const layer=document.createElement("div");
+  layer.className="pdf-text-layer";
+  layer.setAttribute("aria-label","Lớp văn bản có thể chỉnh sửa");
+  page.appendChild(layer);
+  for(const item of (pdfPageState[pageNo]||[])){
+    if(item.tool!=="text"||!item.points?.length)continue;
+    const obj=document.createElement("div");
+    obj.className="pdf-text-object";
+    obj.dataset.textId=item.id;
+    obj.style.left=(item.points[0].x*100)+"%";
+    obj.style.top=(item.points[0].y*100)+"%";
+    obj.style.width=(item.box?.width?item.box.width*rect.width:Math.min(260,rect.width*.48))+"px";
+    obj.style.height=(item.box?.height?item.box.height*rect.height:Math.max(52,(item.fontSize||22)*rect.width/900*2.4))+"px";
+    pdfTextStyle(obj,item,rect);
+    const grip=document.createElement("button");
+    grip.type="button";grip.className="pdf-text-move";grip.textContent="⠿";
+    grip.title="Kéo để di chuyển hộp văn bản";
+    const content=document.createElement("div");
+    content.className="pdf-text-content";
+    content.textContent=item.text||"";
+    content.setAttribute("aria-label","Văn bản PDF; nhấp đúp để chỉnh sửa");
+    obj.append(grip,content);
+    const resize=document.createElement("span");
+    resize.className="pdf-text-resize";resize.title="Kéo để thay đổi kích thước";
+    obj.appendChild(resize);
+    obj.addEventListener("click",e=>{e.stopPropagation();selectPdfText(pageNo,item.id)});
+    content.addEventListener("dblclick",e=>{
+      e.stopPropagation();selectPdfText(pageNo,item.id);
+      content.contentEditable="true";content.focus();
+      const range=document.createRange();range.selectNodeContents(content);range.collapse(false);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    });
+    content.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){e.preventDefault();content.blur()}
+      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();content.blur()}
+    });
+    content.addEventListener("blur",()=>{
+      if(content.contentEditable!=="true")return;
+      content.contentEditable="false";
+      const current=(pdfPageState[pageNo]||[]).find(x=>x.id===item.id);
+      if(current){current.text=content.innerText.replace(/\r/g,"");queuePdfNoteSave()}
+    });
+    grip.addEventListener("pointerdown",e=>{
+      e.preventDefault();e.stopPropagation();pdfTextSnapshot(pageNo);
+      grip.setPointerCapture(e.pointerId);
+      const startX=e.clientX,startY=e.clientY,start={...item.points[0]};
+      const move=ev=>{
+        const r=canvas.getBoundingClientRect();
+        item.points[0]={x:Math.max(0,Math.min(1,start.x+(ev.clientX-startX)/r.width)),y:Math.max(0,Math.min(1,start.y+(ev.clientY-startY)/r.height))};
+        obj.style.left=(item.points[0].x*100)+"%";obj.style.top=(item.points[0].y*100)+"%";
+      };
+      const finish=()=>{grip.removeEventListener("pointermove",move);grip.removeEventListener("pointerup",finish);grip.removeEventListener("pointercancel",finish);queuePdfNoteSave()};
+      grip.addEventListener("pointermove",move);grip.addEventListener("pointerup",finish);grip.addEventListener("pointercancel",finish);
+    });
+    resize.addEventListener("pointerdown",e=>{
+      e.preventDefault();e.stopPropagation();pdfTextSnapshot(pageNo);resize.setPointerCapture(e.pointerId);
+      const startX=e.clientX,startY=e.clientY,startW=obj.getBoundingClientRect().width,startH=obj.getBoundingClientRect().height;
+      const move=ev=>{
+        const w=Math.max(55,startW+ev.clientX-startX),h=Math.max(28,startH+ev.clientY-startY),r=canvas.getBoundingClientRect();
+        obj.style.width=w+"px";obj.style.height=h+"px";
+        item.box={width:w/r.width,height:h/r.height};
+      };
+      const finish=()=>{resize.removeEventListener("pointermove",move);resize.removeEventListener("pointerup",finish);resize.removeEventListener("pointercancel",finish);queuePdfNoteSave()};
+      resize.addEventListener("pointermove",move);resize.addEventListener("pointerup",finish);resize.addEventListener("pointercancel",finish);
+    });
+    layer.appendChild(obj);
   }
-  return -1;
 }
-function setupPdfInk(canvas,pageNo){const point=e=>{const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};const eraseWholeStroke=e=>{const p=point(e),r=canvas.getBoundingClientRect(),strokes=pdfPageState[pageNo]||[];let best=-1,bestDistance=Infinity;const distanceToSegment=(px,py,a,b)=>{const ax=a.x*r.width,ay=a.y*r.height,bx=b.x*r.width,by=b.y*r.height,dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))};for(let i=0;i<strokes.length;i++){const item=strokes[i],pts=item.points||[];if(item.tool==="text"&&pts.length){const fs=(item.fontSize||22)*r.width/900,lines=String(item.text||"").split("\\n"),approxWidth=Math.max(fs*1.5,...lines.map(line=>line.length*fs*.62)),height=Math.max(fs*1.6,lines.length*fs*1.35),left=pts[0].x*r.width,top=pts[0].y*r.height,px=e.clientX-r.left,py=e.clientY-r.top,d=(px>=left-8&&px<=left+approxWidth+8&&py>=top-8&&py<=top+height+8)?0:Math.hypot(Math.max(left-px,0,px-left-approxWidth),Math.max(top-py,0,py-top-height));if(d<bestDistance){bestDistance=d;best=i}continue}for(let j=0;j<pts.length;j++){const d=j===0?Math.hypot((p.x-pts[j].x)*r.width,(p.y-pts[j].y)*r.height):distanceToSegment(e.clientX-r.left,e.clientY-r.top,pts[j-1],pts[j]);if(d<bestDistance){bestDistance=d;best=i}}}if(best>=0&&bestDistance<=18){pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...strokes]);pdfRedo[pageNo]=[];pdfPageState[pageNo]=strokes.filter((_,i)=>i!==best);redrawPdfCanvas(canvas,pdfPageState[pageNo]);queuePdfNoteSave()}};let drawing=false,current=null;canvas.addEventListener("pointerdown",e=>{if(pdfInkMode==="hand")return;e.preventDefault();if(pdfInkMode==="eraser"){eraseWholeStroke(e);return}if(pdfInkMode==="text"){const hit=findPdfTextAtPoint(canvas,pageNo,e);if(hit>=0)openPdfTextControls(canvas,pageNo,hit);else openPdfTextEditor(canvas,pageNo,e);return}canvas.setPointerCapture(e.pointerId);drawing=true;current={id:makePdfId(),tool:pdfInkMode,color:pdfInkMode==="highlight"?"#ffe66d":pdfInkColor,width:pdfInkMode==="highlight"?Math.max(12,pdfInkWidth*5):pdfInkWidth,createdAt:Date.now(),points:[point(e)]};pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...(pdfPageState[pageNo]||[])]);pdfRedo[pageNo]=[]});canvas.addEventListener("pointermove",e=>{if(!drawing||!current)return;e.preventDefault();current.points.push(point(e));redrawPdfCanvas(canvas,[...(pdfPageState[pageNo]||[]),current])});const finish=()=>{if(!drawing||!current)return;drawing=false;pdfPageState[pageNo]=[...(pdfPageState[pageNo]||[]),current];current=null;redrawPdfCanvas(canvas,pdfPageState[pageNo]);queuePdfNoteSave()};canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish)}
-function pdfHistory(action){const page=Number(document.querySelector(".pdf-page:hover .pdf-ink")?.dataset.page||document.querySelector(".pdf-ink")?.dataset.page||1),canvas=document.querySelector('canvas.pdf-ink[data-page="'+page+'"]');if(!canvas)return;pdfUndo[page]=pdfUndo[page]||[];pdfRedo[page]=pdfRedo[page]||[];if(action==="undo"&&pdfUndo[page].length){pdfRedo[page].push([...(pdfPageState[page]||[])]);pdfPageState[page]=pdfUndo[page].pop()}else if(action==="redo"&&pdfRedo[page].length){pdfUndo[page].push([...(pdfPageState[page]||[])]);pdfPageState[page]=pdfRedo[page].pop()}redrawPdfCanvas(canvas,pdfPageState[page]||[]);queuePdfNoteSave()}
+function selectPdfText(pageNo,id){
+  const page=document.querySelector('.pdf-page[data-page="'+pageNo+'"]');
+  const item=(pdfPageState[pageNo]||[]).find(x=>x.id===id);
+  if(!page||!item)return;
+  pdfSelectedTextId=id;
+  page.querySelectorAll(".pdf-text-object").forEach(el=>el.classList.toggle("selected",el.dataset.textId===id));
+  page.querySelector(".pdf-text-controls")?.remove();
+  const bar=document.createElement("div");bar.className="pdf-text-controls";
+  bar.innerHTML='<select data-font aria-label="Phông chữ"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Times New Roman, serif">Times New Roman</option><option value="Be Vietnam Pro, sans-serif">Be Vietnam Pro</option><option value="Noto Sans KR, sans-serif">Noto Sans KR</option></select><input data-size type="number" min="8" max="96" title="Cỡ chữ"><button type="button" data-bold title="Đậm"><b>B</b></button><button type="button" data-italic title="Nghiêng"><i>I</i></button><button type="button" data-underline title="Gạch chân"><u>U</u></button><input data-color type="color" title="Màu chữ"><select data-align title="Căn lề"><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select><button type="button" data-delete title="Xóa văn bản">Xóa</button><button type="button" data-close title="Bỏ chọn">✓</button>';
+  page.appendChild(bar);
+  const canvas=page.querySelector("canvas.pdf-ink"),obj=page.querySelector('.pdf-text-object[data-text-id="'+id+'"]');
+  const position=()=>{
+    if(!obj)return;
+    const p=page.getBoundingClientRect(),o=obj.getBoundingClientRect();
+    bar.style.left=Math.max(4,Math.min(p.width-340,o.left-p.left))+"px";
+    bar.style.top=Math.max(4,o.top-p.top-43)+"px";
+  };
+  position();
+  const font=bar.querySelector("[data-font]"),size=bar.querySelector("[data-size]"),color=bar.querySelector("[data-color]"),align=bar.querySelector("[data-align]");
+  font.value=item.fontFamily||"Arial, sans-serif";size.value=item.fontSize||22;color.value=item.color||"#333333";align.value=item.align||"left";
+  const update=patch=>{
+    pdfTextSnapshot(pageNo);Object.assign(item,patch);
+    const current=page.querySelector('.pdf-text-object[data-text-id="'+id+'"]');
+    if(current)pdfTextStyle(current,item,canvas.getBoundingClientRect());
+    queuePdfNoteSave();
+  };
+  font.onchange=()=>update({fontFamily:font.value});
+  size.onchange=()=>update({fontSize:Math.max(8,Math.min(96,Number(size.value)||22))});
+  color.onchange=()=>update({color:color.value});
+  align.onchange=()=>update({align:align.value});
+  for(const [attr,prop] of [["bold","bold"],["italic","italic"],["underline","underline"]]){
+    const btn=bar.querySelector("[data-"+attr+"]");
+    btn.classList.toggle("active",!!item[prop]);
+    btn.onclick=()=>{update({[prop]:!item[prop]});btn.classList.toggle("active",!!item[prop])};
+  }
+  bar.querySelector("[data-delete]").onclick=()=>{
+    pdfTextSnapshot(pageNo);pdfPageState[pageNo]=(pdfPageState[pageNo]||[]).filter(x=>x.id!==id);
+    pdfSelectedTextId=null;renderPdfTextLayer(pageNo);queuePdfNoteSave();
+  };
+  bar.querySelector("[data-close]").onclick=()=>{bar.remove();pdfSelectedTextId=null;page.querySelectorAll(".pdf-text-object").forEach(el=>el.classList.remove("selected"))};
+}
+function createPdfTextAtPoint(canvas,pageNo,event){
+  const page=canvas.closest(".pdf-page"),rect=canvas.getBoundingClientRect();
+  const item={id:makePdfId(),tool:"text",text:"",color:pdfInkColor,fontSize:pdfTextFontSize,fontFamily:"Arial, sans-serif",bold:false,italic:false,underline:false,align:"left",createdAt:Date.now(),points:[{x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))}],box:{width:Math.min(260,rect.width*.48)/rect.width,height:Math.max(52,pdfTextFontSize*rect.width/900*2.4)/rect.height}};
+  pdfTextSnapshot(pageNo);pdfPageState[pageNo]=[...(pdfPageState[pageNo]||[]),item];
+  renderPdfTextLayer(pageNo);selectPdfText(pageNo,item.id);
+  const content=page.querySelector('.pdf-text-object[data-text-id="'+item.id+'"] .pdf-text-content');
+  if(content){content.contentEditable="true";content.focus()}
+  queuePdfNoteSave();
+}
+function setupPdfInk(canvas,pageNo){const point=e=>{const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};const eraseWholeStroke=e=>{const p=point(e),r=canvas.getBoundingClientRect(),strokes=pdfPageState[pageNo]||[];let best=-1,bestDistance=Infinity;const distanceToSegment=(px,py,a,b)=>{const ax=a.x*r.width,ay=a.y*r.height,bx=b.x*r.width,by=b.y*r.height,dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))};for(let i=0;i<strokes.length;i++){const item=strokes[i],pts=item.points||[];if(item.tool==="text"&&pts.length){const fs=(item.fontSize||22)*r.width/900,lines=String(item.text||"").split("\\n"),approxWidth=Math.max(fs*1.5,...lines.map(line=>line.length*fs*.62)),height=Math.max(fs*1.6,lines.length*fs*1.35),left=pts[0].x*r.width,top=pts[0].y*r.height,px=e.clientX-r.left,py=e.clientY-r.top,d=(px>=left-8&&px<=left+approxWidth+8&&py>=top-8&&py<=top+height+8)?0:Math.hypot(Math.max(left-px,0,px-left-approxWidth),Math.max(top-py,0,py-top-height));if(d<bestDistance){bestDistance=d;best=i}continue}for(let j=0;j<pts.length;j++){const d=j===0?Math.hypot((p.x-pts[j].x)*r.width,(p.y-pts[j].y)*r.height):distanceToSegment(e.clientX-r.left,e.clientY-r.top,pts[j-1],pts[j]);if(d<bestDistance){bestDistance=d;best=i}}}if(best>=0&&bestDistance<=18){pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...strokes]);pdfRedo[pageNo]=[];pdfPageState[pageNo]=strokes.filter((_,i)=>i!==best);redrawPdfCanvas(canvas,pdfPageState[pageNo]);renderPdfTextLayer(pageNo);queuePdfNoteSave()}};let drawing=false,current=null;canvas.addEventListener("pointerdown",e=>{if(pdfInkMode==="hand")return;e.preventDefault();if(pdfInkMode==="eraser"){eraseWholeStroke(e);return}if(pdfInkMode==="text"){createPdfTextAtPoint(canvas,pageNo,e);return}canvas.setPointerCapture(e.pointerId);drawing=true;current={id:makePdfId(),tool:pdfInkMode,color:pdfInkMode==="highlight"?"#ffe66d":pdfInkColor,width:pdfInkMode==="highlight"?Math.max(12,pdfInkWidth*5):pdfInkWidth,createdAt:Date.now(),points:[point(e)]};pdfUndo[pageNo]=pdfUndo[pageNo]||[];pdfUndo[pageNo].push([...(pdfPageState[pageNo]||[])]);pdfRedo[pageNo]=[]});canvas.addEventListener("pointermove",e=>{if(!drawing||!current)return;e.preventDefault();current.points.push(point(e));redrawPdfCanvas(canvas,[...(pdfPageState[pageNo]||[]),current])});const finish=()=>{if(!drawing||!current)return;drawing=false;pdfPageState[pageNo]=[...(pdfPageState[pageNo]||[]),current];current=null;redrawPdfCanvas(canvas,pdfPageState[pageNo]);queuePdfNoteSave()};canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish)}
+function pdfHistory(action){const page=Number(document.querySelector(".pdf-page:hover .pdf-ink")?.dataset.page||document.querySelector(".pdf-ink")?.dataset.page||1),canvas=document.querySelector('canvas.pdf-ink[data-page="'+page+'"]');if(!canvas)return;pdfUndo[page]=pdfUndo[page]||[];pdfRedo[page]=pdfRedo[page]||[];if(action==="undo"&&pdfUndo[page].length){pdfRedo[page].push([...(pdfPageState[page]||[])]);pdfPageState[page]=pdfUndo[page].pop()}else if(action==="redo"&&pdfRedo[page].length){pdfUndo[page].push([...(pdfPageState[page]||[])]);pdfPageState[page]=pdfRedo[page].pop()}redrawPdfCanvas(canvas,pdfPageState[page]||[]);renderPdfTextLayer(page);queuePdfNoteSave()}
 function buildPdfToolbar(){return '<div class="pdf-tools">'+
 '<div class="pdf-tool-group pdf-nav"><label title="Nhập số trang cần mở">Trang <input id="pdfPageNumber" type="number" min="1" value="1" aria-label="Số trang cần đến"> / <span id="pdfPageTotal">—</span></label><button type="button" id="pdfGoPage" title="Đi đến trang">Đi</button></div>'+
 '<div class="pdf-tool-group pdf-quick-tools"><button type="button" data-tool="pen" class="active" title="Bút viết">✍ Bút</button><button type="button" data-tool="highlight" title="Tô sáng">🖍 Tô</button><button type="button" data-tool="text" title="Chèn chữ">T Text</button><button type="button" data-tool="eraser" title="Tẩy nét">⌫ Tẩy</button><button type="button" data-tool="hand" title="Di chuyển trang">✋ Cuộn</button></div>'+
@@ -376,7 +451,7 @@ async function renderAnnotatedPdf(file){
           ink.width=base.width;ink.height=base.height;
           node.style.width=viewport.width+"px";node.style.height=viewport.height+"px";node.style.aspectRatio="auto";
           await page.render({canvasContext:base.getContext("2d"),viewport,transform:outputScale!==1?[outputScale,0,0,outputScale,0,0]:null}).promise;
-          redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);
+          redrawPdfCanvas(ink,pdfPageState[n]||[]);setupPdfInk(ink,n);renderPdfTextLayer(n);
           node.dataset.rendered="true";node.dataset.loading="false";node.dataset.renderError="false";
         }catch(err){
           node.dataset.loading="false";node.dataset.renderError="true";
