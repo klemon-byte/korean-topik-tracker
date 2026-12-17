@@ -261,7 +261,8 @@ function pdfTextStyle(el,item,rect){
   el.style.fontStyle=item.italic?"italic":"normal";
   el.style.textDecoration=item.underline?"underline":"none";
   el.style.textAlign=item.align||"left";
-  el.style.lineHeight=(item.lineHeight||1.35);\n  el.style.letterSpacing=(item.letterSpacing||0)+"px";
+  el.style.lineHeight=(item.lineHeight||1.35);
+  el.style.letterSpacing=(item.letterSpacing||0)+"px";
 }
 function renderPdfTextLayer(pageNo){
   const page=document.querySelector('.pdf-page[data-page="'+pageNo+'"]');
