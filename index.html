@@ -160,7 +160,17 @@ const QUOTES=[
 ["쉬어도 돼. 하지만 책과 완전히 헤어지지는 마!","Nghỉ thì được, nhưng đừng chia tay sách vở luôn nha!"],
 ["오늘 한 페이지! 내일 한 단계! 결국 서울까지 간다!","Hôm nay một trang, ngày mai một bậc, rồi cũng có ngày em đặt chân đến Seoul!"],
 ["게으름아 비켜! 내 인생의 주인공은 나야!","Lười biếng né ra! Nhân vật chính cuộc đời này là tôi!"],
-["시험은 나를 평가하지만, 내가 나를 포기할 이유는 없어!","Kỳ thi có quyền chấm điểm em, chứ không có quyền khiến em bỏ cuộc!"]
+["시험은 나를 평가하지만, 내가 나를 포기할 이유는 없어!","Kỳ thi có quyền chấm điểm em, chứ không có quyền khiến em bỏ cuộc!"],
+["오빠가 ‘밥 먹었어?’라고 물으면 번역기 말고 내 입으로 대답하자!","Lỡ oppa hỏi “Em ăn cơm chưa?” thì phải tự trả lời được, không thể lôi Google Dịch ra giữa buổi hẹn!"],
+["오빠 앞에서 파파고 켜지 말자! 지금부터 한국어 공부해!","Đừng để đến trước mặt oppa mới bật Papago! Học tiếng Hàn ngay từ bây giờ đi!"],
+["오빠의 라이브 방송을 자막 없이 보는 그날까지 공부하자!","Học đến ngày xem livestream của oppa mà không cần phụ đề!"],
+["오빠가 하는 말을 알아듣고 싶지 않아? 그럼 단어부터 외워!","Không muốn hiểu oppa đang nói gì à? Vậy thì học từ vựng trước đi cô nương!"],
+["팬미팅에서 ‘사랑해요’만 외치지 말고 대화도 해 보자!","Đi fan meeting đâu thể chỉ biết hét “Em yêu anh”! Phải nói chuyện được vài câu chứ!"],
+["오빠는 한국어로 말하는데 나는 언제까지 눈빛으로 대답할 거야?","Oppa nói tiếng Hàn, còn em định dùng ánh mắt trả lời đến bao giờ?"],
+["오빠의 농담에 다 같이 웃을 때 나만 멀뚱멀뚱 있지 말자!","Khi cả hội cười vì câu đùa của oppa, đừng để mỗi mình em ngồi ngơ ngác nha!"],
+["TOPIK 4급은 따고 오빠를 만나러 가자! 사랑에도 준비성이 필요해!","Lấy TOPIK 4 rồi hẵng đi gặp oppa! Yêu đương cũng cần có sự chuẩn bị!"],
+["오빠 얼굴 보느라 공부를 잊지 마! 오빠도 네 미래를 책임져 주진 않아!","Ngắm oppa thì vui đó, nhưng đừng quên học! Oppa không chịu trách nhiệm cho tương lai của em đâu!"],
+["오늘 외운 단어 하나가 언젠가 오빠에게 건넬 한마디가 될 거야!","Một từ hôm nay em học có thể trở thành câu em tự tin nói với oppa ngày nào đó!"]
 ];
 const KEY="beotkkotTopikTracker_v1";let data=JSON.parse(localStorage.getItem(KEY)||'{"records":{},"stage":1}'),view=new Date(2026,11,1),selected="2026-12-10",activeStage=1,photoIndex=0,pdfUrl=null;data.lessonProgress=data.lessonProgress||{};
 const $=id=>document.getElementById(id),fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,parse=k=>{let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)},saveData=()=>localStorage.setItem(KEY,JSON.stringify(data));
